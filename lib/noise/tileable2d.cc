@@ -159,19 +159,6 @@ double noise_fade(double fx, double fy, FadeFunc fade, uint32_t period) {
 
 } // end namespace
 
-__attribute__((export_name("noise256x256")))
-double noise256x256_none(double fx, double fy, uint32_t period) {
-  return noise_fade<256>(fx, fy, &no_fade, period);
-}
-__attribute__((export_name("noise256x256_hermite")))
-double noise256x256_none(double fx, double fy, uint32_t period) {
-  return noise_fade<256>(fx, fy, &fade_hermite, period);
-}
-__attribute__((export_name("noise256x256_quintic")))
-double noise256x256_none(double fx, double fy, uint32_t period) {
-  return noise_fade<256>(fx, fy, &fade_quintic, period);
-}
-/*
 __attribute__((export_name("noise8x8")))
 double noise8x8_none(double fx, double fy, uint32_t period) {
   return noise_fade<8>(fx, fy, &no_fade, period);
@@ -231,4 +218,18 @@ __attribute__((export_name("noise64x64_quintic")))
 double noise64x64_quintic(double fx, double fy, uint32_t period) {
   return noise_fade<64>(fx, fy, &fade_quintic, period);
 }
-*/
+
+__attribute__((export_name("noise256x256")))
+double noise256x256_nose(double fx, double fy, uint32_t period) {
+  return noise_fade<256>(fx, fy, &no_fade, period);
+}
+
+__attribute__((export_name("noise256x256_hermite")))
+double noise256x256_hermite(double fx, double fy, uint32_t period) {
+  return noise_fade<256>(fx, fy, &fade_hermite, period);
+}
+
+__attribute__((export_name("noise256x256_quintic")))
+double noise256x256_quintic(double fx, double fy, uint32_t period) {
+  return noise_fade<256>(fx, fy, &fade_quintic, period);
+}

@@ -2,22 +2,10 @@
 #include <iostream>
 #include <numbers>
 
-// clang++ -O2 test.cc tileable.cc -std=c++2c -o test
-
-typedef double (*NoiseFunc)(double, double);
-
-double noise16x16_none(double fx, double fy);
-double noise16x16_hermite(double fx, double fy);
-double noise16x16_quintic(double fx, double fy);
-double noise32x32_none(double fx, double fy);
-double noise32x32_hermite(double fx, double fy);
-double noise32x32_quintic(double fx, double fy);
-double noise64x64_none(double fx, double fy);
-double noise64x64_hermite(double fx, double fy);
-double noise64x64_quintic(double fx, double fy);
+#include "include/noise/noise.h"
 
 double fbm(unsigned x, unsigned y, float freq, float G, unsigned octaves,
-           NoiseFunc noise_func) {
+           TileableNoiseFunc* noise_func) {
   float a = 1.0f;
   float t = 0.0f;
   float total_square_a = 0.0f;
@@ -41,7 +29,7 @@ double fbm(unsigned x, unsigned y, float freq, float G, unsigned octaves,
   return t /= std::sqrt(total_square_a);
 }
 
-bool test_fbm(NoiseFunc noise, unsigned N, const std::string& name) {
+bool test_fbm(TileableNoiseFunc* noise, unsigned N, const std::string& name) {
   std::cout << "fBm test: " << name << " x " << N << std::endl;
   const float freq = 0.005;
   const float H = 0.5;
@@ -60,14 +48,14 @@ bool test_fbm(NoiseFunc noise, unsigned N, const std::string& name) {
   return true;
 }
 
-bool test_noise(unsigned x, unsigned y, float freq, NoiseFunc noise,
-                unsigned N, const std::string& name) {
-  std::cout << "Tileable: " << name << " x " << N << std::endl;
+bool test_noise(unsigned x, unsigned y, float freq, TileableNoiseFunc* noise,
+                unsigned period, const std::string& name) {
+  std::cout << "Tileable: " << name << " x " << period << std::endl;
   float px = freq * x;
   float py = freq * y;
-  double pos_x_y = noise(x, y);
-  double pos_n_y = noise(x + N, y);
-  double pos_x_n = noise(x, y + N);
+  double pos_x_y = noise(x, y, period);
+  double pos_n_y = noise(x + N, y, period);
+  double pos_x_n = noise(x, y + N, period);
 
   if (pos_x_y != pos_n_y) {
     std::cout << "Fail (x): " << pos_x_y << " != " << pos_n_y << std::endl;
@@ -82,7 +70,7 @@ bool test_noise(unsigned x, unsigned y, float freq, NoiseFunc noise,
 }
 
 int main(int argc, char* argv[]) {
-  using config = std::tuple<NoiseFunc, std::string, unsigned>;
+  using config = std::tuple<TileableNoiseFunc*, std::string, unsigned>;
   auto configs = std::to_array<config>({
       {&noise16x16_none, "none", 16},
       {&noise16x16_hermite, "hermite", 16},
@@ -95,11 +83,11 @@ int main(int argc, char* argv[]) {
       {&noise64x64_quintic, "quintic", 64},
   });
   constexpr float freq = 0.005;
-  for (const auto &[noise_func, name, N] : configs) {
-    if (!test_fbm(noise_func, N, name)) {
+  for (const auto &[noise_func, name, period] : configs) {
+    if (!test_fbm(noise_func, period, name)) {
       return 0;
     }
-    if (!test_noise(1, 1, freq, noise_func, N, name)) {
+    if (!test_noise(1, 1, freq, noise_func, period, name)) {
       return 0;
     }
   }
